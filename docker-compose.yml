@@ -1,0 +1,52 @@
+version: '3.9'
+
+services:
+  app:
+    build: ./app
+    container_name: memory-lab-app-pyro
+    #deploy:
+    #  resources:
+    #    limits:
+    #      memory: 256m
+    volumes:
+      - ./pyroscope/pyroscope.jar:/pyroscope/pyroscope.jar:ro
+    environment:
+      - PYROSCOPE_APPLICATION_NAME=my.java.app
+      - PYROSCOPE_SERVER_ADDRESS=http://pyroscope:4040
+    depends_on:
+      - pyroscope
+    ports:
+      - "8080:8080"
+
+  pyroscope:
+    image: grafana/pyroscope:1.16.0
+    container_name: pyroscope
+    ports:
+      - "4040:4040"
+    command:
+      - server
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    container_name: prometheus-pyro
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+    ports:
+      - "9090:9090"
+
+  grafana:
+    image: grafana/grafana:11.1.0
+    container_name: grafana-pyro
+    ports:
+      - "3002:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_PATHS_PROVISIONING=/etc/grafana/provisioning
+      - GF_PLUGINS_PREINSTALL_SYNC=grafana-pyroscope-app
+    volumes:
+      - ./grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro

@@ -1,0 +1,120 @@
+{
+  "title": "JVM Memory Overview",
+  "uid": "jvm-memory-otel",
+  "schemaVersion": 38,
+  "version": 1,
+  "panels": [
+    {
+      "type": "timeseries",
+      "title": "Heap Used (bytes)",
+      "targets": [
+        {
+          "expr": "otel_jvm_memory_used_bytes{exported_job=\"memory-lab\",jvm_memory_type=\"heap\"}",
+          "legendFormat": "{{jvm_memory_type}} {{jvm_memory_pool_name}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes"
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 9, "w": 12, "x": 0, "y": 0}
+    },
+    {
+      "type": "timeseries",
+      "title": "Non-Heap Used (bytes)",
+      "targets": [
+        {
+          "expr": "otel_jvm_memory_used_bytes{exported_job=\"memory-lab\",jvm_memory_type=\"non_heap\"}",
+          "legendFormat": "{{jvm_memory_type}} {{jvm_memory_pool_name}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes"
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 9, "w": 12, "x": 12, "y": 0}
+    },
+    {
+      "type": "timeseries",
+      "title": "GC Collections Count",
+      "targets": [
+        {
+          "expr": "rate(otel_jvm_gc_duration_seconds_count{exported_job=\"memory-lab\"}[1m])",
+          "legendFormat": "gc"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "1/s"
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 9}
+    },
+    {
+      "type": "timeseries",
+      "title": "Threads Count",
+      "targets": [
+        {
+          "expr": "otel_jvm_thread_count{exported_job=\"memory-lab\"}",
+          "legendFormat": "threads"
+        }
+      ],
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 9}
+    },
+    {
+      "type": "timeseries",
+      "title": "Heap Used / Committed / Limit (bytes)",
+      "targets": [
+        {
+          "expr": "sum by (exported_job, jvm_memory_type) (otel_jvm_memory_used_bytes{exported_job=\"memory-lab\",jvm_memory_type=\"heap\"})",
+          "legendFormat": "used"
+        },
+        {
+          "expr": "sum by (exported_job, jvm_memory_type) (otel_jvm_memory_committed_bytes{exported_job=\"memory-lab\",jvm_memory_type=\"heap\"})",
+          "legendFormat": "committed"
+        },
+        {
+          "expr": "sum by (exported_job, jvm_memory_type) (otel_jvm_memory_limit_bytes{exported_job=\"memory-lab\",jvm_memory_type=\"heap\"})",
+          "legendFormat": "limit"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes"
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 9, "w": 12, "x": 0, "y": 17}
+    },
+    {
+      "type": "timeseries",
+      "title": "Heap Used vs After GC (bytes)",
+      "targets": [
+        {
+          "expr": "sum by (exported_job, jvm_memory_type) (otel_jvm_memory_used_bytes{exported_job=\"memory-lab\",jvm_memory_type=\"heap\"})",
+          "legendFormat": "used"
+        },
+        {
+          "expr": "sum by (exported_job, jvm_memory_type) (otel_jvm_memory_used_after_last_gc_bytes{exported_job=\"memory-lab\",jvm_memory_type=\"heap\"})",
+          "legendFormat": "used_after_last_gc"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes"
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 9, "w": 12, "x": 12, "y": 17}
+    }
+  ],
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  }
+}
